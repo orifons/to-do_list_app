@@ -44,8 +44,8 @@ function Navbar() {
 
           <div className="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true" />
 
-          <NotificationsMenu />
           <ModeToggle />
+          <NotificationsMenu />
           <Button
             className="size-10 rounded-full"
             variant="ghost"
