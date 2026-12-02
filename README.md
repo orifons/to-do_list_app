@@ -120,12 +120,13 @@ Después de configurar los dos archivos `.env`, instalar las dependencias,
 preparar la base de datos y aplicar las migraciones, ejecuta desde la raíz:
 
 ```bash
-source ./run-servers.sh
+./run-servers.sh
 ```
 
-El script inicia Daphne, Celery Worker con Beat y Vite. Requiere
-`backend/.venv`, `frontend/node_modules`, `pnpm`, PostgreSQL y Redis. Presiona
-`Ctrl+C` para detener los procesos.
+El script abre GNOME Terminal con una pestaña para Daphne, otra para Celery
+Worker con Beat y otra para Vite. Requiere `gnome-terminal`, `backend/.venv`,
+`frontend/node_modules`, `pnpm`, PostgreSQL y Redis. Presiona `Ctrl+C` en cada
+pestaña para detener su proceso.
 
 ## Producción
 
