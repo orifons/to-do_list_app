@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 import { ModeToggle } from "./mode-toggle";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import NotificationsMenu from "@/features/notifications/NotificationsMenu";
 
 function Navbar() {
   const { user, signOut } = authStore()
@@ -14,7 +15,6 @@ function Navbar() {
     : `${user?.username.includes("_")
       ? user.username.split("_").map((part) => part.charAt(0)).join("").toUpperCase()
       : user?.username.slice(0, 2).toUpperCase()}`
-
   return (
     <header className="sticky top-0 z-50 mb-8 border-b border-border/70 backdrop-blur-3xl">
       <nav className="mx-auto flex h-18 max-w-6xl items-center justify-between px-4 sm:px-6" aria-label="Main navigation">
@@ -44,6 +44,7 @@ function Navbar() {
 
           <div className="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true" />
 
+          <NotificationsMenu />
           <ModeToggle />
           <Button
             className="size-10 rounded-full"

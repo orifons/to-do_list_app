@@ -13,7 +13,14 @@ from apps.main.api.endpoints import (
     UserCreateViewSet,
     UserUpdateViewSet,
 )
-from apps.task.api.endpoints import TaskItemViewSet
+from apps.task.api.endpoints import (
+    MarkNotificationReadView,
+    NotificationListView,
+    NotificationSocketTicketView,
+    TaskItemViewSet,
+)
+# Web Push is disabled.
+# from apps.task.api.endpoints import PushConfigurationView, PushSubscriptionView
 
 router = DefaultRouter()
 # Register the user-related viewsets with the router
@@ -26,6 +33,28 @@ router.register(r"tasks", TaskItemViewSet, basename="taskitem")
 
 urlpatterns = [
     path("", include(router.urls)),
+    path("notifications/", NotificationListView.as_view(), name="notifications"),
+    path(
+        "notifications/socket-ticket/",
+        NotificationSocketTicketView.as_view(),
+        name="notification-socket-ticket",
+    ),
+    # Web Push is disabled.
+    # path(
+    #     "notifications/push-config/",
+    #     PushConfigurationView.as_view(),
+    #     name="notification-push-config",
+    # ),
+    # path(
+    #     "notifications/push-subscriptions/",
+    #     PushSubscriptionView.as_view(),
+    #     name="notification-push-subscriptions",
+    # ),
+    path(
+        "notifications/<int:pk>/read/",
+        MarkNotificationReadView.as_view(),
+        name="notification-read",
+    ),
     path("accounts/token/", SignInView.as_view(), name="user-signin"),
     path("accounts/token/refresh/", token_refresh, name="token_refresh"),
     path("accounts/token/verify/", token_verify, name="token_verify"),

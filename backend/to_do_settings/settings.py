@@ -35,6 +35,7 @@ ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "").split(",")
 # Application definition
 
 INSTALLED_APPS = [
+    "daphne",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -43,6 +44,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # Third-party apps
     "corsheaders",
+    "channels",
     "rest_framework",
     "drf_spectacular",
     "drf_spectacular_sidecar",
@@ -80,6 +82,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "to_do_settings.wsgi.application"
+ASGI_APPLICATION = "to_do_settings.asgi.application"
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
@@ -140,3 +143,52 @@ MAILERS = {
 }
 
 from to_do_settings.configs import *
+
+REDIS_URL = os.getenv("REDIS_URL", "redis://:tu_contraseña_segura@localhost:6379/1")
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [
+                {
+                    "address": REDIS_URL,
+                    # Longer than channels_redis's 5s blocking receive.
+                    "socket_timeout": 10,
+                    "socket_connect_timeout": 5,
+                }
+            ]
+        },
+    }
+}
+
+WEBSOCKET_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "WEBSOCKET_ALLOWED_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
+    if origin.strip()
+]
+
+CELERY_BROKER_URL = REDIS_URL
+CELERY_TASK_SERIALIZER = "json"
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    "scan-tasks-due-within-three-days": {
+        "task": "apps.task.tasks.scan_due_task_notifications",
+        "schedule": 60.0,
+    },
+    "purge-expired-notification-socket-tickets": {
+        "task": "apps.task.tasks.purge_expired_notification_socket_tickets",
+        "schedule": 3600.0,
+    },
+}
+
+# Web Push is disabled.
+# WEBPUSH_VAPID_PUBLIC_KEY = os.getenv("WEBPUSH_VAPID_PUBLIC_KEY", "")
+# WEBPUSH_VAPID_PRIVATE_KEY = os.getenv("WEBPUSH_VAPID_PRIVATE_KEY", "")
+# WEBPUSH_VAPID_CLAIMS_EMAIL = os.getenv(
+#     "WEBPUSH_VAPID_CLAIMS_EMAIL", "mailto:admin@example.com"
+# )

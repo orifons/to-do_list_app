@@ -4,6 +4,7 @@ import { Toaster } from 'sonner';
 
 import { ThemeProvider, useTheme } from '@/components/theme';
 import RouterApp from '@/app/router';
+import { NotificationProvider } from '@/features/notifications/NotificationProvider';
 
 const queryClient = new QueryClient();
 
@@ -38,7 +39,9 @@ function CoreTaskApp() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="dark" storageKey="coretask-ui-theme">
-        <RouterApp />
+        <NotificationProvider>
+          <RouterApp />
+        </NotificationProvider>
         <AppToaster />
       </ThemeProvider>
     </QueryClientProvider>

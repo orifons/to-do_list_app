@@ -19,23 +19,28 @@ fi
 
 source "$VENV_ACTIVATE"
 
-for required_command in python pnpm; do
+export DJANGO_SETTINGS_MODULE=to_do_settings.configs.development
+
+for required_command in python daphne celery pnpm; do
 	if ! command -v "$required_command" >/dev/null 2>&1; then
 		echo "Error: se requiere '$required_command' instalado y disponible en PATH." >&2
 		exit 1
 	fi
 done
 
-(cd "$BACKEND_DIR" && exec python manage.py runserver 0.0.0.0:8000 --settings to_do_settings.configs.development) &
+(cd "$BACKEND_DIR" && exec daphne -b 0.0.0.0 -p 8000 to_do_settings.asgi:application) &
 BACKEND_PID=$!
+
+(cd "$BACKEND_DIR" && exec celery -A to_do_settings.celery:app worker --beat --loglevel=INFO --schedule=/tmp/coretask-celerybeat-schedule) &
+CELERY_PID=$!
 
 (cd "$FRONTEND_DIR" && exec pnpm dev) &
 FRONTEND_PID=$!
 
 cleanup() {
-	kill "$BACKEND_PID" "$FRONTEND_PID" 2>/dev/null || true
+	kill "$BACKEND_PID" "$CELERY_PID" "$FRONTEND_PID" 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
 
-echo "Backend y frontend iniciados. Presiona Ctrl+C para detener ambos."
-wait -n "$BACKEND_PID" "$FRONTEND_PID"
+echo "Backend, notificaciones y frontend iniciados. Presiona Ctrl+C para detenerlos."
+wait -n "$BACKEND_PID" "$CELERY_PID" "$FRONTEND_PID"

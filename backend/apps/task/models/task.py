@@ -36,6 +36,14 @@ class TaskItem(TimeStampedModel):
         verbose_name=_("Meeting link")
     )
 
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["completed", "due_date"],
+                name="task_completed_due_idx",
+            )
+        ]
+
     def __str__(self: "TaskItem") -> str:
         """Returns a readable representation of the task."""
         # return f"[{self.get_task_type_display()}] {self.title}"

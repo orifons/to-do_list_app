@@ -3,12 +3,11 @@
 # Aquí puedes agregar configuraciones específicas para el entorno de desarrollo,       #
 # como la configuración de la base de datos local, los middleware de depuración, etc.  #
 ########################################################################################
-from ..settings import *
+# from ..settings import *
+import os
 
 # Permite que Django reconozca el HTTPS que termina en Caddy.
-SECURE_PROXY_SSL_HEADER = tuple(
-    os.getenv("SECURE_PROXY_SSL_HEADER", "").split(", ")
-)
+SECURE_PROXY_SSL_HEADER = tuple(os.getenv("SECURE_PROXY_SSL_HEADER", "").split(", "))
 
 # Caddy será quien redirija HTTP a HTTPS.
 SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "False") == "True"
