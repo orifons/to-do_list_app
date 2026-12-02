@@ -1,6 +1,8 @@
 from django.conf import settings
 
-CELERY_BROKER_URL = settings.REDIS_URL
+from .redis import REDIS_URL
+
+CELERY_BROKER_URL = REDIS_URL
 CELERY_TASK_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TIMEZONE = settings.TIME_ZONE

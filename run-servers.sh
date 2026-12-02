@@ -19,7 +19,7 @@ fi
 
 source "$VENV_ACTIVATE"
 
-export DJANGO_SETTINGS_MODULE=to_do_settings.configs.development
+export DJANGO_SETTINGS_MODULE=to_do_settings.settings
 
 for required_command in python daphne celery pnpm; do
 	if ! command -v "$required_command" >/dev/null 2>&1; then

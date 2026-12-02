@@ -1,24 +1,151 @@
-# To-Do List App
+# CoreTask
 
-To-Do List App es una aplicación web pensada para ayudar a organizar las actividades del día a día. Su propósito es permitir que las personas registren las tareas que necesitan realizar, consulten lo que tienen pendiente y lleven un seguimiento de lo que ya completaron, facilitando la planificación y la productividad.
+Aplicación para organizar tareas y seguir su estado. El frontend está hecho con
+React y TypeScript; el backend usa Django, Django REST Framework y Django
+Channels.
 
-El proyecto utiliza React y TypeScript para la interfaz, y Django para el backend.
+## Requisitos
 
-## Configuración del backend
+- Python 3.13 y `pip`.
+- Node.js y `pnpm`.
+- PostgreSQL con una base de datos y un usuario creados.
+- Redis accesible desde el backend.
 
-La configuración predeterminada (`to_do_settings.settings`) utiliza los valores generales. Para iniciar el proyecto en desarrollo, configura en `backend/.env` la base de datos y Redis (`REDIS_URL`) y ejecuta desde la raíz:
+Los puertos locales predeterminados son `8000` para Django/Daphne, `5173` para
+Vite, `5432` para PostgreSQL y `6379` para Redis.
+
+## Configuración
+
+Crea archivos de entorno locales a partir de los ejemplos:
 
 ```bash
-./run-servers.sh
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
 ```
 
-El script inicia Django por ASGI, Celery con Beat y Vite; Redis debe estar disponible. Celery ejecuta cada minuto la búsqueda de tareas pendientes cuya fecha límite cae dentro de las próximas 72 horas. En producción, ejecuta ASGI, un worker de Celery y Celery Beat como procesos separados.
+Edita `backend/.env` con tus datos locales:
 
-Las alertas en tiempo real se entregan por WebSocket mientras el usuario tenga abierta la aplicación. Web Push está desactivado.
+| Variable | Descripción |
+| --- | --- |
+| `DEBUG` | Usa `True` solo en desarrollo local. |
+| `SECRET_KEY` | Clave secreta de Django; genera una propia y no la publiques. |
+| `DATABASE_URL` | URL de PostgreSQL, por ejemplo `postgres://usuario:contraseña@localhost:5432/coretask`. Codifica caracteres especiales de la contraseña como URL encoding. |
+| `ALLOWED_HOSTS` | Hosts permitidos por Django, separados por comas; en local, `localhost,127.0.0.1`. |
+| `REDIS_URL` | URL de Redis. Sin contraseña: `redis://localhost:6379/1`; con contraseña: `redis://:contraseña@localhost:6379/1`. |
+| `CORS_ALLOWED_ORIGINS` | Orígenes web permitidos para llamadas HTTP, separados por comas. En local: `http://localhost:5173,http://127.0.0.1:5173`. |
+| `WEBSOCKET_ALLOWED_ORIGINS` | Orígenes permitidos para WebSocket, separados por comas. En local usa los mismos dos orígenes anteriores. |
+
+Los orígenes deben incluir protocolo y puerto, sin una ruta final. Para otro
+dominio o puerto, actualiza CORS y WebSocket con el origen exacto del frontend.
+No habilites `CORS_ALLOW_ALL_ORIGINS` en producción.
+
+En `frontend/.env`, configura:
+
+| Variable | Descripción |
+| --- | --- |
+| `VITE_API_BASE_URL` | URL base de la API, normalmente `http://localhost:8000/api/v1`. También determina el host usado para conectar el WebSocket. |
+| `VITE_SITE_NAME` | Nombre que muestra la interfaz, por ejemplo `CoreTask`. |
+
+Los archivos `.env` contienen configuración local y secretos; no los agregues
+al repositorio.
+
+## Ejecutar en desarrollo
+
+### Backend
+
+Desde la raíz del proyecto:
+
+```bash
+cd backend
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+Con PostgreSQL y Redis en ejecución, crea las tablas y, si hace falta, un
+usuario administrador:
+
+```bash
+python manage.py migrate
+python manage.py createsuperuser
+```
+
+Inicia Daphne en una terminal:
+
+```bash
+daphne -b 0.0.0.0 -p 8000 to_do_settings.asgi:application
+```
+
+En otra terminal, desde `backend/` y con el entorno virtual activado, inicia
+Celery Worker y Beat:
+
+```bash
+celery -A to_do_settings.celery:app worker --beat --loglevel=INFO --schedule=/tmp/coretask-celerybeat-schedule
+```
+
+Beat busca cada minuto las tareas pendientes que vencen dentro de las próximas
+72 horas. Para que las alertas en tiempo real funcionen, deben estar activos
+Daphne, Redis, el worker de Celery y Beat. Las notificaciones se entregan por
+WebSocket; Web Push está desactivado.
+
+El admin estará en <http://localhost:8000/admin/>. En desarrollo, Daphne sirve
+los estáticos de Django; con `DEBUG=False`, configura el servidor web o CDN para
+servirlos.
+
+### Frontend
+
+En otra terminal:
+
+```bash
+cd frontend
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Vite estará en <http://localhost:5173/>. Otros comandos útiles:
+
+```bash
+pnpm build
+pnpm lint
+pnpm preview
+```
+
+`pnpm build` genera `frontend/dist/`; `pnpm preview` sirve localmente ese build
+para revisión, no sustituye al servidor de producción.
+
+### Iniciar los tres procesos juntos
+
+Después de configurar los dos archivos `.env`, instalar las dependencias,
+preparar la base de datos y aplicar las migraciones, ejecuta desde la raíz:
+
+```bash
+source ./run-servers.sh
+```
+
+El script inicia Daphne, Celery Worker con Beat y Vite. Requiere
+`backend/.venv`, `frontend/node_modules`, `pnpm`, PostgreSQL y Redis. Presiona
+`Ctrl+C` para detener los procesos.
+
+## Producción
+
+No uses los valores de desarrollo en producción. Configura `DEBUG=False`, una
+`SECRET_KEY` privada, `ALLOWED_HOSTS`, `DATABASE_URL`, `REDIS_URL`, CORS y los
+orígenes WebSocket con los dominios reales y HTTPS. Ejecuta las migraciones con
+la configuración de producción y recolecta los estáticos con:
+
+```bash
+cd backend
+python manage.py migrate
+python manage.py collectstatic --noinput
+```
+
+Despliega el frontend con `pnpm build` y sirve `frontend/dist/` desde el
+servidor web o CDN. Ejecuta Daphne, Celery Worker y Celery Beat como procesos
+supervisados; en producción, ejecuta Beat una sola vez y separado del worker.
 
 <!--
-Configuración de Web Push conservada para una posible reactivación:
+Configuración antigua de Web Push conservada como referencia:
 WEBPUSH_VAPID_PUBLIC_KEY, WEBPUSH_VAPID_PRIVATE_KEY y
-WEBPUSH_VAPID_CLAIMS_EMAIL deben usar una pareja VAPID válida. No publiques
-la clave privada. Web Push requiere HTTPS (localhost funciona en desarrollo).
+WEBPUSH_VAPID_CLAIMS_EMAIL. Web Push está desactivado.
 -->
