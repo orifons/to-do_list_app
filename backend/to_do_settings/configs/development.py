@@ -1,7 +1,7 @@
 ########################################################################################
 # Configuración específica para el entorno de desarrollo.                              #
 # Aquí puedes agregar configuraciones específicas para el entorno de desarrollo,       #
-# como la configuración de la base de datos local, los middleware de depuración, etc.  #
+# como la configuración para usar dominio personalizado con HTTPS a travez de caddy    #
 ########################################################################################
 # from ..settings import *
 import os
