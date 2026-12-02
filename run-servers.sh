@@ -28,24 +28,37 @@ for required_command in python daphne celery pnpm gnome-terminal; do
 	fi
 done
 
-launch_tab() {
+terminal_args=()
+
+add_tab() {
 	local tab_type="$1"
 	local title="$2"
 	local directory="$3"
 	local command="$4"
 	local startup_command
+	local terminal_command
 
 	printf -v startup_command 'source %q && export DJANGO_SETTINGS_MODULE=to_do_settings.settings && exec %s' \
 		"$VENV_ACTIVATE" "$command"
+	printf -v terminal_command 'bash -c %q' "$startup_command"
 
-	gnome-terminal "$tab_type" --title="$title" --working-directory="$directory" \
-		-- bash -c "$startup_command"
+	terminal_args+=(
+		"$tab_type"
+		"--title=$title"
+		"--working-directory=$directory"
+		"--command=$terminal_command"
+	)
 }
 
-launch_tab --window "Daphne" "$BACKEND_DIR" \
+add_tab --window "Daphne" "$BACKEND_DIR" \
 	"daphne -b 0.0.0.0 -p 8000 to_do_settings.asgi:application"
-launch_tab --tab "Celery" "$BACKEND_DIR" \
+add_tab --tab "Celery" "$BACKEND_DIR" \
 	"celery -A to_do_settings.celery:app worker --beat --loglevel=INFO --schedule=/tmp/coretask-celerybeat-schedule"
-launch_tab --tab "Frontend" "$FRONTEND_DIR" "pnpm dev"
+add_tab --tab "Frontend" "$FRONTEND_DIR" "pnpm dev"
 
-echo "Daphne, Celery y el frontend se iniciaron en pestañas separadas de GNOME Terminal."
+if ! gnome-terminal "${terminal_args[@]}"; then
+	echo "Error: no se pudieron abrir las pestañas en GNOME Terminal." >&2
+	exit 1
+fi
+
+echo "Daphne, Celery y el frontend se iniciaron en tres pestañas de una misma ventana."
