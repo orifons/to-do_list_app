@@ -23,6 +23,13 @@ cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
+En PowerShell, usa:
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env
+```
+
 Edita `backend/.env` con tus datos locales:
 
 | Variable | Descripción |
@@ -119,14 +126,36 @@ para revisión, no sustituye al servidor de producción.
 Después de configurar los dos archivos `.env`, instalar las dependencias,
 preparar la base de datos y aplicar las migraciones, ejecuta desde la raíz:
 
+En Linux:
+
 ```bash
 ./run-servers.sh
 ```
 
-El script abre GNOME Terminal con una pestaña para Daphne, otra para Celery
-Worker con Beat y otra para Vite. Requiere `gnome-terminal`, `backend/.venv`,
-`frontend/node_modules`, `pnpm`, PostgreSQL y Redis. Presiona `Ctrl+C` en cada
-pestaña para detener su proceso.
+En Windows, prepara el entorno virtual y sus dependencias desde PowerShell:
+
+```powershell
+cd backend
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+cd ..\frontend
+pnpm install --frozen-lockfile
+cd ..
+```
+
+Luego ejecuta desde la raíz:
+
+```powershell
+.\run-servers.ps1
+```
+
+El script de Linux abre GNOME Terminal con una pestaña para Daphne, otra para
+Celery Worker con Beat y otra para Vite. El script de Windows abre tres ventanas
+de PowerShell, una por proceso. Ambos requieren el entorno virtual del backend,
+las dependencias de `frontend`, `pnpm`, PostgreSQL y Redis. Presiona `Ctrl+C`
+en cada terminal para detener su proceso. En Windows, Celery usa el pool
+`solo`, que ejecuta una tarea a la vez.
 
 ## Producción
 
