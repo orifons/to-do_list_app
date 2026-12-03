@@ -1,6 +1,9 @@
 export const API_URLS = {
   auth: {
+    csrfToken: "accounts/csrf/",
     signIn: "accounts/token/",
+    restoreSession: "accounts/token/refresh/",
+    signOut: "accounts/token/logout/",
     register: "accounts/user/create/",
     getCurrentUser: "accounts/me/",
   },

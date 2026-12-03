@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 import dj_database_url
 
+from django.core.exceptions import ImproperlyConfigured
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -46,6 +47,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "channels",
     "rest_framework",
+    "rest_framework_simplejwt.token_blacklist",
     "drf_spectacular",
     "drf_spectacular_sidecar",
     # Local apps
@@ -143,3 +145,30 @@ MAILERS = {
 }
 
 from to_do_settings.configs import *
+
+REFRESH_TOKEN_COOKIE_SECURE = os.getenv(
+    "REFRESH_TOKEN_COOKIE_SECURE", "False" if DEBUG else "True"
+) == "True"
+REFRESH_TOKEN_COOKIE_NAME = os.getenv(
+    "REFRESH_TOKEN_COOKIE_NAME",
+    "__Secure-refresh_token" if REFRESH_TOKEN_COOKIE_SECURE else "refresh_token",
+)
+REFRESH_TOKEN_COOKIE_PATH = os.getenv(
+    "REFRESH_TOKEN_COOKIE_PATH", "/api/v1/accounts/token/"
+)
+REFRESH_TOKEN_COOKIE_SAMESITE = os.getenv(
+    "REFRESH_TOKEN_COOKIE_SAMESITE", "Lax"
+)
+
+if REFRESH_TOKEN_COOKIE_SAMESITE.lower() not in {"lax", "strict", "none"}:
+    raise ImproperlyConfigured(
+        "REFRESH_TOKEN_COOKIE_SAMESITE must be Lax, Strict, or None."
+    )
+
+if (
+    REFRESH_TOKEN_COOKIE_SAMESITE.lower() == "none"
+    and not REFRESH_TOKEN_COOKIE_SECURE
+):
+    raise ImproperlyConfigured(
+        "REFRESH_TOKEN_COOKIE_SECURE must be True when SameSite=None is used."
+    )

@@ -16,22 +16,18 @@ export type User = {
   date_joined: Date;
 }
 
-const tokens = {
-  access: "",
-  refresh: "",
-};
-
 export const initialState = {
   isAuthenticated: false,
-  tokens: tokens,
+  isInitializing: true,
+  accessToken: null as string | null,
   user: null as User | null,
 };
 
 export type AuthState = typeof initialState & {
-  setAuthenticated: (isAuthenticated: boolean) => void;
-  setTokens: (tokens: { access: string; refresh: string }) => void;
-  setUser: (user: User | null) => void;
-  signIn: (user: User | null, tokens: { access: string; refresh: string }) => void;
+  setAccessToken: (accessToken: string) => void;
+  setSession: (user: User, accessToken: string) => void;
+  finishInitialization: () => void;
+  signIn: (user: User, accessToken: string) => void;
   signOut: () => void;
 };
 
@@ -51,6 +47,5 @@ export type RegisterRequest = {
 
 export type SignInResponse = {
   access: string;
-  refresh: string;
   user: User;
 };

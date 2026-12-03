@@ -1,5 +1,7 @@
 import authStore from "@/features/auth/store/auth";
 import { LogOut } from "lucide-react";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { Link } from "react-router";
 import { Check } from "lucide-react";
@@ -7,14 +9,27 @@ import { ModeToggle } from "./mode-toggle";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import NotificationsMenu from "@/features/notifications/NotificationsMenu";
+import { authService } from "@/features/auth/services/auth";
 
 function Navbar() {
-  const { user, signOut } = authStore()
+  const user = authStore((state) => state.user)
+  const queryClient = useQueryClient()
   const avatarFallBack = (user?.first_name && user.last_name)
     ? `${user?.first_name.charAt(0)}${" "}${user.last_name.charAt(0)}`
     : `${user?.username.includes("_")
       ? user.username.split("_").map((part) => part.charAt(0)).join("").toUpperCase()
       : user?.username.slice(0, 2).toUpperCase()}`
+
+  const handleSignOut = async () => {
+    try {
+      await authService.signOut();
+      queryClient.clear();
+    } catch (error) {
+      console.error("Could not sign out.", error);
+      toast.error("Could not sign out. Please try again.");
+    }
+  };
+
   return (
     <header className="sticky top-0 z-50 mb-8 border-b border-border/70 backdrop-blur-3xl">
       <nav className="mx-auto flex h-18 max-w-6xl items-center justify-between px-4 sm:px-6" aria-label="Main navigation">
@@ -50,7 +65,7 @@ function Navbar() {
             className="size-10 rounded-full"
             variant="ghost"
             size="icon"
-            onClick={signOut}
+            onClick={() => void handleSignOut()}
             title="Sign out"
           >
             <LogOut className="size-4" />

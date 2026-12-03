@@ -40,11 +40,21 @@ Edita `backend/.env` con tus datos locales:
 | `ALLOWED_HOSTS` | Hosts permitidos por Django, separados por comas; en local, `localhost,127.0.0.1`. |
 | `REDIS_URL` | URL de Redis. Sin contraseña: `redis://localhost:6379/1`; con contraseña: `redis://:contraseña@localhost:6379/1`. |
 | `CORS_ALLOWED_ORIGINS` | Orígenes web permitidos para llamadas HTTP, separados por comas. En local: `http://localhost:5173,http://127.0.0.1:5173`. |
+| `REFRESH_TOKEN_COOKIE_SECURE` | Usa `True` con HTTPS; en desarrollo HTTP local, `False`. |
+| `REFRESH_TOKEN_COOKIE_SAMESITE` | `Lax` para frontend y API del mismo sitio. Usa `None` solo si son sitios distintos y siempre con HTTPS. |
 | `WEBSOCKET_ALLOWED_ORIGINS` | Orígenes permitidos para WebSocket, separados por comas. En local usa los mismos dos orígenes anteriores. |
 
 Los orígenes deben incluir protocolo y puerto, sin una ruta final. Para otro
 dominio o puerto, actualiza CORS y WebSocket con el origen exacto del frontend.
-No habilites `CORS_ALLOW_ALL_ORIGINS` en producción.
+`CORS_ALLOW_ALL_ORIGINS` debe permanecer en `False`: la API usa cookies con
+credenciales y requiere una lista de orígenes explícita. En desarrollo, abre
+frontend y API con el mismo hostname (`localhost` o `127.0.0.1`) para que el
+navegador envíe las cookies `SameSite=Lax`.
+
+El refresh token se entrega en una cookie `HttpOnly` y no se guarda en el
+`localStorage`; el access token solo permanece en memoria. El frontend obtiene
+el token CSRF de la API y lo envía en `X-CSRFToken` para las operaciones
+protegidas por cookie.
 
 En `frontend/.env`, configura:
 
@@ -161,8 +171,11 @@ en cada terminal para detener su proceso. En Windows, Celery usa el pool
 
 No uses los valores de desarrollo en producción. Configura `DEBUG=False`, una
 `SECRET_KEY` privada, `ALLOWED_HOSTS`, `DATABASE_URL`, `REDIS_URL`, CORS y los
-orígenes WebSocket con los dominios reales y HTTPS. Ejecuta las migraciones con
-la configuración de producción y recolecta los estáticos con:
+orígenes WebSocket con los dominios reales y HTTPS. Usa
+`REFRESH_TOKEN_COOKIE_SECURE=True` y conserva `CORS_ALLOW_ALL_ORIGINS=False`.
+Procura servir frontend y API bajo el mismo sitio; cookies `SameSite=None`
+pueden ser bloqueadas en contextos de terceros. Ejecuta las migraciones con la
+configuración de producción y recolecta los estáticos con:
 
 ```bash
 cd backend

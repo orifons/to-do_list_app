@@ -1,10 +1,13 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
+import { toast } from 'sonner';
 
 import { ThemeProvider, useTheme } from '@/components/theme';
 import RouterApp from '@/app/router';
 import { NotificationProvider } from '@/features/notifications/NotificationProvider';
+import { authService } from '@/features/auth/services/auth';
+import authStore from '@/features/auth/store/auth';
 
 const queryClient = new QueryClient();
 
@@ -32,8 +35,18 @@ function AppToaster() {
 }
 
 function CoreTaskApp() {
+  const sessionRestoreStarted = useRef(false);
+
   useEffect(() => {
     window.dispatchEvent(new Event('coretask:ready'));
+    if (sessionRestoreStarted.current) return;
+    sessionRestoreStarted.current = true;
+
+    void authService.restoreSession().catch((error: unknown) => {
+      console.error("Could not restore the authenticated session.", error);
+      authStore.getState().signOut();
+      toast.error("Could not restore your session. Please try again.");
+    });
   }, []);
 
   return (

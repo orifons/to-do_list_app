@@ -1,24 +1,24 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 
 import { initialState, type AuthState, type User } from "@/features/auth/type";
 
-const authStore = create<AuthState>()(
-  persist(
-    (set) => ({
+const authStore = create<AuthState>()((set) => ({
+  ...initialState,
+  setAccessToken: (accessToken) => set({ accessToken }),
+  setSession: (user: User, accessToken: string) =>
+    set({ user, accessToken, isAuthenticated: true }),
+  finishInitialization: () => set({ isInitializing: false }),
+  signIn: (user: User, accessToken: string) =>
+    set({ user, accessToken, isAuthenticated: true, isInitializing: false }),
+  signOut: () =>
+    set({
       ...initialState,
-      setAuthenticated: (isAuthenticated) => set({ isAuthenticated }),
-      setTokens: (tokens: { access: string; refresh: string }) => set({ tokens }),
-      setUser: (user: User | null) => set({ user }),
-      signIn: (user: User | null, tokens: { access: string; refresh: string }) => {
-        set({
-          user: user, tokens: tokens, isAuthenticated: true
-        })
-      },
-      signOut: () => set(initialState),
+      isInitializing: false,
     }),
-    { name: "auth-store" },
-  ),
-);
+}));
+
+if (typeof window !== "undefined") {
+  localStorage.removeItem("auth-store");
+}
 
 export default authStore;

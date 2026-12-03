@@ -46,9 +46,9 @@ export function LoginForm({
       const response = await authService.signIn(data);
 
       if (response.status === 200) {
-        const { access, refresh, user } = response.data;
+        const { access, user } = response.data;
 
-        signIn(user, { access, refresh });
+        signIn(user, access);
         navigate("/tasks", { replace: true });
 
         toast.success(
