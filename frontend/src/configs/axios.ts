@@ -1,8 +1,8 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
 
 import { API_URLS } from "@/configs/api-urls";
-import authStore from "@/features/auth/store/auth";
 import { getCsrfToken } from "@/features/auth/services/csrf-token";
+import authStore from "@/features/auth/store/auth";
 
 type RefreshResponse = { access: string };
 type RetryableRequestConfig = InternalAxiosRequestConfig & {
