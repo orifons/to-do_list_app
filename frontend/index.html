@@ -57,20 +57,20 @@
     <style>
       :root {
         color-scheme: dark;
-        --loader-background: #171513;
-        --loader-surface: #211f1c;
-        --loader-foreground: #f5f2ee;
-        --loader-muted: #a7a19a;
-        --loader-accent: #d6a86a;
+        --loader-background: var(--background, oklch(0.148 0.004 228.8));
+        --loader-surface: var(--card, oklch(0.218 0.008 223.9));
+        --loader-foreground: var(--foreground, oklch(0.987 0.002 197.1));
+        --loader-muted: var(--muted-foreground, oklch(0.723 0.014 214.4));
+        --loader-accent: var(--primary, oklch(0.795 0.184 86.047));
       }
 
       :root.light {
         color-scheme: light;
-        --loader-background: #f7f5f1;
-        --loader-surface: #ffffff;
-        --loader-foreground: #26221e;
-        --loader-muted: #81796f;
-        --loader-accent: #a66c2b;
+        --loader-background: var(--background, oklch(1 0 0));
+        --loader-surface: var(--card, oklch(1 0 0));
+        --loader-foreground: var(--foreground, oklch(0.148 0.004 228.8));
+        --loader-muted: var(--muted-foreground, oklch(0.56 0.021 213.5));
+        --loader-accent: var(--primary, oklch(0.852 0.199 91.936));
       }
 
       #app-loader {
@@ -79,12 +79,31 @@
         inset: 0;
         display: grid;
         place-items: center;
+        overflow: hidden;
+        isolation: isolate;
         background:
-          radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--loader-accent) 9%, transparent), transparent 38%),
+          radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--loader-accent) 12%, transparent), transparent 42%),
           var(--loader-background);
         color: var(--loader-foreground);
         opacity: 1;
         transition: opacity 280ms ease, visibility 280ms ease;
+      }
+
+      #app-loader::before,
+      #app-loader::after {
+        position: absolute;
+        z-index: -1;
+        width: min(72vw, 560px);
+        aspect-ratio: 1;
+        border: 1px solid color-mix(in srgb, var(--loader-foreground) 5%, transparent);
+        border-radius: 50%;
+        content: '';
+        pointer-events: none;
+      }
+
+      #app-loader::after {
+        width: min(54vw, 420px);
+        border-color: color-mix(in srgb, var(--loader-accent) 8%, transparent);
       }
 
       #app-loader[data-state='hidden'] {
@@ -94,46 +113,111 @@
       }
 
       .loader-content {
+        position: relative;
         display: flex;
+        width: min(360px, calc(100vw - 40px));
         flex-direction: column;
         align-items: center;
-        gap: 18px;
-        animation: loader-enter 500ms ease both;
+        gap: 20px;
+        text-align: center;
+      }
+
+      .loader-semantic-progress {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      .loader-symbol {
+        position: relative;
+        display: grid;
+        width: 88px;
+        height: 88px;
+        place-items: center;
+      }
+
+      .loader-spinner {
+        position: absolute;
+        inset: 0;
+        width: 88px;
+        height: 88px;
+        margin: 0;
+        box-sizing: border-box;
+        border: 1px solid color-mix(in srgb, var(--loader-accent) 18%, transparent);
+        border-top-color: var(--loader-accent);
+        border-right-color: color-mix(in srgb, var(--loader-accent) 52%, transparent);
+        border-radius: 50%;
+        background: transparent;
       }
 
       .loader-mark {
         display: grid;
-        width: 68px;
-        height: 68px;
+        width: 58px;
+        height: 58px;
         place-items: center;
-        border: 1px solid color-mix(in srgb, var(--loader-accent) 30%, transparent);
-        border-radius: 22px;
-        background: color-mix(in srgb, var(--loader-surface) 86%, transparent);
-        box-shadow: 0 12px 40px color-mix(in srgb, var(--loader-accent) 10%, transparent);
+        border: 1px solid color-mix(in srgb, var(--loader-accent) 22%, transparent);
+        border-radius: 19px;
+        background: color-mix(in srgb, var(--loader-surface) 94%, transparent);
+        box-shadow: 0 10px 28px color-mix(in srgb, var(--loader-accent) 10%, transparent);
       }
 
-      .loader-spinner {
-        width: 29px;
-        height: 29px;
-        border: 2px solid color-mix(in srgb, var(--loader-accent) 23%, transparent);
-        border-top-color: var(--loader-accent);
-        border-radius: 50%;
-        animation: loader-spin 850ms linear infinite;
+      .loader-mark svg {
+        width: 27px;
+        height: 27px;
+        fill: none;
+        stroke: var(--loader-accent);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.6;
+      }
+
+      .loader-copy {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
       }
 
       .loader-brand {
-        font-family: 'Raleway', sans-serif;
-        font-size: 15px;
+        font-family: 'Raleway Variable', sans-serif;
+        font-size: 21px;
         font-weight: 700;
-        letter-spacing: 0.13em;
+        letter-spacing: -0.035em;
+      }
+
+      .loader-eyebrow {
+        color: var(--loader-accent);
+        font-family: 'Raleway Variable', sans-serif;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
       }
 
       .loader-caption {
-        margin-top: -12px;
         color: var(--loader-muted);
-        font-family: 'Raleway', sans-serif;
-        font-size: 12px;
-        letter-spacing: 0.025em;
+        font-family: 'Raleway Variable', sans-serif;
+        font-size: 13px;
+        letter-spacing: 0.01em;
+      }
+
+      .loader-progress {
+        width: 116px;
+        height: 3px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--loader-foreground) 12%, transparent);
+      }
+
+      .loader-progress span {
+        display: block;
+        width: 38%;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--loader-accent);
       }
 
       @keyframes loader-spin {
@@ -142,37 +226,61 @@
         }
       }
 
-      @keyframes loader-enter {
+      @keyframes loader-progress {
         from {
-          opacity: 0;
-          transform: translateY(6px);
+          transform: translateX(-120%);
         }
         to {
-          opacity: 1;
-          transform: translateY(0);
+          transform: translateX(320%);
         }
       }
 
-      @media (prefers-reduced-motion: reduce) {
-        .loader-content,
-        .loader-spinner {
-          animation: none;
+      @keyframes loader-enter {
+        from {
+          opacity: 0;
+          transform: translateY(10px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .loader-content {
+          animation: loader-enter 500ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
         }
 
-        #app-loader {
-          transition-duration: 1ms;
+        .loader-spinner {
+          animation: loader-spin 1.6s linear infinite;
+        }
+
+        .loader-progress span {
+          animation: loader-progress 1.8s ease-in-out infinite;
         }
       }
     </style>
   </head>
   <body>
-    <div id="app-loader" role="status" aria-label="Loading CoreTask">
+    <div id="app-loader">
       <div class="loader-content">
-        <div class="loader-mark" aria-hidden="true">
+        <div class="loader-symbol" aria-hidden="true">
           <div class="loader-spinner"></div>
+          <div class="loader-mark">
+            <svg viewBox="0 0 24 24">
+              <rect x="4" y="5" width="16" height="16" rx="2.5"></rect>
+              <path d="M9 5V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V5"></path>
+              <path d="m8.5 13 2.2 2.2 4.8-4.8"></path>
+            </svg>
+          </div>
         </div>
-        <div class="loader-brand">CORETASK</div>
-        <div class="loader-caption">Getting CoreTask ready...</div>
+        <progress class="loader-semantic-progress" aria-label="Loading CoreTask"></progress>
+        <div class="loader-copy">
+          <span class="loader-eyebrow">YOUR WORKSPACE</span>
+          <span class="loader-brand">CoreTask</span>
+          <span class="loader-caption">Getting everything ready</span>
+        </div>
+        <div class="loader-progress" aria-hidden="true"><span></span></div>
       </div>
     </div>
     <div id="root"></div>
