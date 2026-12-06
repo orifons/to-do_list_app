@@ -36,7 +36,10 @@ class TaskItem(TimeStampedModel):
         verbose_name=_("Meeting link")
     )
 
-    class Meta:
+    class Meta(TimeStampedModel.Meta):
+        abstract = False
+        verbose_name = _("Task")
+        verbose_name_plural = _("Tasks")
         indexes = [
             models.Index(
                 fields=["completed", "due_date"],
