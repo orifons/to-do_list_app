@@ -8,12 +8,14 @@ import TaskStatus from "@/features/task/components/TaskStatus";
 
 function TaskCard({
   task,
+  now,
   onViewDetails,
   selected,
   selectionMode,
   onToggleSelection,
 }: {
   task: Task;
+  now: number;
   onViewDetails: (taskId: number) => void;
   selected: boolean;
   selectionMode: boolean;
@@ -35,7 +37,7 @@ function TaskCard({
             selectionMode={selectionMode}
             onToggleSelection={onToggleSelection}
           />
-          <TaskStatus completed={task.completed} />
+          <TaskStatus task={task} now={now} />
         </div>
         <div className="mb-5">
           <span className="mb-2 inline-block text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">

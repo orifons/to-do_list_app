@@ -6,12 +6,14 @@ import TaskStatus from "./TaskStatus";
 
 function TaskListItem({
   task,
+  now,
   onViewDetails,
   selected,
   selectionMode,
   onToggleSelection,
 }: {
   task: Task;
+  now: number;
   onViewDetails: (taskId: number) => void;
   selected: boolean;
   selectionMode: boolean;
@@ -48,7 +50,7 @@ function TaskListItem({
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-3 self-end sm:self-auto">
-        <TaskStatus completed={task.completed} />
+        <TaskStatus task={task} now={now} />
         <Button
           type="button"
           variant="outline"

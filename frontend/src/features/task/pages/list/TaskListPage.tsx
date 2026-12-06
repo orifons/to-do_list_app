@@ -31,6 +31,7 @@ import type {
   TaskResponse,
   ViewMode,
 } from "@/features/task/types";
+import { getTaskDisplayStatus } from "@/features/task/utils/task-status";
 import { getApiError } from "@/lib/api-error";
 
 const EMPTY_TASKS: Task[] = [];
@@ -44,6 +45,7 @@ function TaskListPage() {
 
   const [viewMode, setViewMode] = useState<ViewMode>(view);
   const [filter, setFilter] = useState<TaskFilter>("all");
+  const [now, setNow] = useState(() => Date.now());
   const [search, setSearch] = useState("");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
@@ -57,6 +59,19 @@ function TaskListPage() {
   useEffect(() => {
     localStorage.setItem("tasks-mode-view", viewMode)
   }, [viewMode])
+
+  useEffect(() => {
+    const refreshNow = () => setNow(Date.now());
+    const intervalId = window.setInterval(refreshNow, 60_000);
+    window.addEventListener("focus", refreshNow);
+    document.addEventListener("visibilitychange", refreshNow);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", refreshNow);
+      document.removeEventListener("visibilitychange", refreshNow);
+    };
+  }, []);
 
   const tasksQuery = useQuery({
     queryKey: ["tasks"],
@@ -140,9 +155,12 @@ function TaskListPage() {
   const filteredTasks = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase("en");
     return tasks.filter((task) => {
+      const status = getTaskDisplayStatus(task, now);
       const matchesFilter =
         filter === "all" ||
-        (filter === "completed" ? task.completed : !task.completed);
+        (filter === "completed" && status === "completed") ||
+        (filter === "pending" && status !== "completed") ||
+        (filter === "overdue" && (status === "overdue" || status === "past"));
       const matchesSearch =
         !normalizedSearch ||
         `${task.title} ${task.description ?? ""}`
@@ -150,14 +168,19 @@ function TaskListPage() {
           .includes(normalizedSearch);
       return matchesFilter && matchesSearch;
     });
-  }, [filter, search, tasks]);
+  }, [filter, now, search, tasks]);
 
   const pendingCount = tasks.filter((task) => !task.completed).length;
   const completedCount = tasks.length - pendingCount;
+  const overdueCount = tasks.filter((task) => {
+    const status = getTaskDisplayStatus(task, now);
+    return status === "overdue" || status === "past";
+  }).length;
   const filters: { id: TaskFilter; label: string; count: number }[] = [
     { id: "all", label: "All", count: tasks.length },
     { id: "pending", label: "Pending", count: pendingCount },
     { id: "completed", label: "Completed", count: completedCount },
+    { id: "overdue", label: "Overdue / past", count: overdueCount },
   ];
 
   return (
@@ -413,6 +436,7 @@ function TaskListPage() {
               <TaskListItem
                 key={task.id}
                 task={task}
+                now={now}
                 onViewDetails={setSelectedTaskId}
                 selected={activeSelectedTaskIds.has(task.id)}
                 selectionMode={selectionMode}
@@ -433,6 +457,7 @@ function TaskListPage() {
               <TaskCard
                 key={task.id}
                 task={task}
+                now={now}
                 onViewDetails={setSelectedTaskId}
                 selected={activeSelectedTaskIds.has(task.id)}
                 selectionMode={selectionMode}
@@ -482,6 +507,7 @@ function TaskListPage() {
       />
       <TaskDetailDialog
         taskId={selectedTaskId}
+        now={now}
         onEditTask={(task) => {
           setSelectedTaskId(null);
           setTaskToEdit(task);

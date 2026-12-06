@@ -12,7 +12,7 @@ export type Task = {
 };
 
 export type TaskResponse = Task[] | { results: Task[] };
-export type TaskFilter = "all" | "pending" | "completed";
+export type TaskFilter = "all" | "pending" | "completed" | "overdue";
 export type ViewMode = "list" | "cards";
 
 const taskTypeLabels: Record<Task["task_type"], string> = {

@@ -31,6 +31,7 @@ import TaskTypeIcon from "./TaskTypeIcon";
 
 type TaskDetailDialogProps = {
   taskId: number | null;
+  now: number;
   onOpenChange: (open: boolean) => void;
   onEditTask: (task: Task) => void;
 };
@@ -45,7 +46,7 @@ function formatDateTime(value: string) {
   }).format(date);
 }
 
-function TaskDetailDialog({ taskId, onOpenChange, onEditTask }: TaskDetailDialogProps) {
+function TaskDetailDialog({ taskId, now, onOpenChange, onEditTask }: TaskDetailDialogProps) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const open = taskId !== null;
   const taskQuery = useQuery({
@@ -124,7 +125,7 @@ function TaskDetailDialog({ taskId, onOpenChange, onEditTask }: TaskDetailDialog
               <span className="text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase">
                 {taskTypeLabels[task.task_type]}
               </span>
-              <TaskStatus completed={task.completed} />
+              <TaskStatus task={task} now={now} />
             </div>
 
             <section aria-labelledby="task-description-heading">
