@@ -4,14 +4,10 @@ import Navbar from "@/components/shared/navbar";
 import authStore from "@/features/auth/store/auth";
 
 function TaskLayout() {
-  const { isAuthenticated, isInitializing } = authStore();
+  const { isInitializing, isAuthenticated } = authStore();
 
   if (isInitializing) {
-    return (
-      <main className="grid min-h-svh place-items-center" role="status">
-        Restoring your session...
-      </main>
-    );
+    return null;
   }
 
   if (!isAuthenticated) {
