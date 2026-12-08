@@ -44,14 +44,6 @@ function CoreTaskApp() {
     const markAppReady = () => {
       window.dispatchEvent(new Event('coretask:ready'));
     };
-    const pathname = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
-    const isPublicAuthRoute = pathname === '/sign-in' || pathname === '/sign-up';
-
-    if (isPublicAuthRoute) {
-      authStore.getState().finishInitialization();
-      markAppReady();
-      return;
-    }
 
     void authService.restoreSession().catch((error: unknown) => {
       console.error("Could not restore the authenticated session.", error);

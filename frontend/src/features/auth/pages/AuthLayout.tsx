@@ -3,7 +3,11 @@ import { Navigate, Outlet } from "react-router";
 import authStore from "@/features/auth/store/auth";
 
 function AuthLayout() {
-  const { isAuthenticated } = authStore();
+  const { isInitializing, isAuthenticated } = authStore();
+
+  if (isInitializing) {
+    return null;
+  }
 
   if (isAuthenticated) {
     return <Navigate to="/tasks" replace />;
