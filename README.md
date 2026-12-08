@@ -60,7 +60,7 @@ En `frontend/.env`, configura:
 
 | Variable | Descripción |
 | --- | --- |
-| `VITE_API_BASE_URL` | URL base de la API, normalmente `http://localhost:8000/api/v1`. También determina el host usado para conectar el WebSocket. |
+| `VITE_API_BASE_URL` | URL base de la API. En desarrollo usa `/api/v1`; Vite reenvía `/api` y `/ws` al backend local en `127.0.0.1:8000`, también al probar desde otro dispositivo mediante un túnel HTTPS. |
 | `VITE_SITE_NAME` | Nombre que muestra la interfaz, por ejemplo `CoreTask`. |
 
 Los archivos `.env` contienen configuración local y secretos; no los agregues
@@ -130,6 +130,23 @@ pnpm preview
 
 `pnpm build` genera `frontend/dist/`; `pnpm preview` sirve localmente ese build
 para revisión, no sustituye al servidor de producción.
+
+### Probar desde un teléfono con VS Code Dev Tunnels
+
+En `frontend/.env`, configura `VITE_API_BASE_URL=/api/v1` y reinicia Vite.
+Vite reenvía las peticiones `/api` y los WebSockets `/ws` al backend que escucha
+en `127.0.0.1:8000`, así que solo necesitas exponer el puerto `5173` y abrir en
+el teléfono la URL HTTPS del túnel. No configures el frontend para llamar a un
+dominio local como `api.coretask.dev`: desde el teléfono ese dominio puede
+resolverse a una dirección loopback que no es accesible desde el túnel.
+
+En `backend/.env`, incluye el origen HTTPS exacto del túnel en
+`CORS_ALLOWED_ORIGINS` y `WEBSOCKET_ALLOWED_ORIGINS`. La configuración de
+Django también usa `CORS_ALLOWED_ORIGINS` como `CSRF_TRUSTED_ORIGINS`. Conserva
+también los orígenes locales (`http://localhost:5173` y
+`http://127.0.0.1:5173`): si el proxy presenta uno de ellos como `Origin` ante
+Django, debe estar en esa lista para que pasen las comprobaciones CSRF. Si la
+URL del túnel cambia, actualiza ambos valores y reinicia el backend.
 
 ### Iniciar los tres procesos juntos
 
