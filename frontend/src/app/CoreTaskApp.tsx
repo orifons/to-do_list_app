@@ -11,7 +11,7 @@ import authStore from '@/features/auth/store/auth';
 
 const queryClient = new QueryClient();
 
-function AppToaster() {
+function ToasterProvider() {
   const { theme } = useTheme();
 
   return (
@@ -73,7 +73,7 @@ function CoreTaskApp() {
         <NotificationProvider>
           <RouterApp />
         </NotificationProvider>
-        <AppToaster />
+        <ToasterProvider />
       </ThemeProvider>
     </QueryClientProvider>
   )
