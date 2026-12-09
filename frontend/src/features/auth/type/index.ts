@@ -26,6 +26,7 @@ export const initialState = {
 export type AuthState = typeof initialState & {
   setAccessToken: (accessToken: string) => void;
   setSession: (user: User, accessToken: string) => void;
+  startInitialization: () => void;
   finishInitialization: () => void;
   signIn: (user: User, accessToken: string) => void;
   signOut: () => void;

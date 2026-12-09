@@ -38,18 +38,33 @@ function CoreTaskApp() {
   const sessionRestoreStarted = useRef(false);
 
   useEffect(() => {
-    if (sessionRestoreStarted.current) return;
-    sessionRestoreStarted.current = true;
-
     const markAppReady = () => {
       window.dispatchEvent(new Event('coretask:ready'));
     };
 
-    void authService.restoreSession().catch((error: unknown) => {
-      console.error("Could not restore the authenticated session.", error);
-      authStore.getState().signOut();
-      toast.error("Could not restore your session. Please try again.");
-    }).finally(markAppReady);
+    const restoreSession = () => {
+      authStore.getState().startInitialization();
+      void authService.restoreSession().catch((error: unknown) => {
+        console.error("Could not restore the authenticated session.", error);
+        authStore.getState().signOut();
+        toast.error("Could not restore your session. Please try again.");
+      }).finally(markAppReady);
+    };
+
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        restoreSession();
+      }
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+
+    if (!sessionRestoreStarted.current) {
+      sessionRestoreStarted.current = true;
+      restoreSession();
+    }
+
+    return () => window.removeEventListener("pageshow", handlePageShow);
   }, []);
 
   return (

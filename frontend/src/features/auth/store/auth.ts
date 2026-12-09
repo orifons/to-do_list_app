@@ -7,6 +7,7 @@ const authStore = create<AuthState>()((set) => ({
   setAccessToken: (accessToken) => set({ accessToken }),
   setSession: (user: User, accessToken: string) =>
     set({ user, accessToken, isAuthenticated: true }),
+  startInitialization: () => set({ isInitializing: true }),
   finishInitialization: () => set({ isInitializing: false }),
   signIn: (user: User, accessToken: string) =>
     set({ user, accessToken, isAuthenticated: true, isInitializing: false }),
