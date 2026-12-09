@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CalendarClock, LoaderCircle, Plus, Save, X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useEffect } from "react";
-import { toast } from "sonner";
+import { toast } from "react-hot-toast";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";

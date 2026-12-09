@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "react-hot-toast";
 
 import axiosInstance from "@/configs/axios";
 import { API_URLS } from "@/configs/api-urls";
@@ -125,9 +125,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
           shownIds.add(notification.id);
 
           if (!notification.is_read) {
-            toast.info(`Task due soon: ${notification.task_title}`, {
-              description: "This task is due within the next three days.",
-              duration: Number.POSITIVE_INFINITY,
+            toast(`Task due soon: ${notification.task_title}.\n\nThis task is due within the next three days.`, {
+              duration: 6000,
               id: `task-due-${notification.id}`,
             });
           }

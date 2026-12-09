@@ -1,6 +1,6 @@
 import authStore from "@/features/auth/store/auth";
 import { LogOut } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { Link } from "react-router";
