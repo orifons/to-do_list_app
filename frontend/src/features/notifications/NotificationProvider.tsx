@@ -20,6 +20,7 @@ import {
   NotificationContext,
   type NotificationContextValue,
 } from "@/features/notifications/notification-context";
+import { Clock3 } from "lucide-react";
 
 type SocketTicket = { ticket: string };
 
@@ -125,10 +126,23 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
           shownIds.add(notification.id);
 
           if (!notification.is_read) {
-            toast(`Task due soon: ${notification.task_title}.\n\nThis task is due within the next three days.`, {
-              duration: 6000,
-              id: `task-due-${notification.id}`,
-            });
+            toast.custom(
+              <div className="flex items-start gap-3 p-3 border border-solid border-border rounded-2xl">
+                <div className="rounded-full bg-primary/10 p-2 text-primary">
+                  <Clock3 className="size-4" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-semibold">Task due soon</p>
+                  <p className="mt-1 wrap-break-word text-sm">
+                    {notification.task_title}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    This task is due within the next three days.
+                  </p>
+                </div>
+              </div>,
+              { duration: 6000, id: `task-due-${notification.id}` },
+            );
           }
           void queryClient.invalidateQueries({ queryKey });
         };
