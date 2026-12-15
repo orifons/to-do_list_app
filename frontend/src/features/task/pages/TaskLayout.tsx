@@ -2,7 +2,7 @@ import { Navigate, Outlet } from 'react-router'
 
 import Footer from '@/components/shared/footer'
 import Navbar from '@/components/shared/navbar'
-import authStore from '@/features/auth/store/auth'
+import authStore from '@/store/auth'
 
 function TaskLayout() {
   const { isInitializing, isAuthenticated } = authStore()

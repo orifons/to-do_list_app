@@ -3,7 +3,7 @@ import type { AxiosResponse } from "axios";
 
 import axiosInstance from "@/configs/axios";
 import { API_URLS } from "@/configs/api-urls";
-import authStore from "@/features/auth/store/auth";
+import authStore from "@/store/auth";
 import { setCsrfToken } from "@/features/auth/services/csrf-token";
 import type {
   RegisterRequest,

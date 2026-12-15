@@ -6,7 +6,7 @@ import { ThemeProvider } from '@/components/theme';
 import RouterApp from '@/app/router';
 import { NotificationProvider } from '@/features/notifications/NotificationProvider';
 import { authService } from '@/features/auth/services/auth';
-import authStore from '@/features/auth/store/auth';
+import authStore from '@/store/auth';
 
 const queryClient = new QueryClient();
 

@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router";
 import { LoaderCircle, LogIn } from "lucide-react";
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import authStore from "@/features/auth/store/auth";
+import authStore from "@/store/auth";
 import { authService } from "@/features/auth/services/auth";
 
 import {

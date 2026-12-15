@@ -1,4 +1,4 @@
-import authStore from '@/features/auth/store/auth'
+import authStore from '@/store/auth'
 import { Check, LogOut, Settings, User } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import { useQueryClient } from '@tanstack/react-query'

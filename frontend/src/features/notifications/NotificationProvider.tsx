@@ -10,7 +10,7 @@ import { toast } from "react-hot-toast";
 
 import axiosInstance from "@/configs/axios";
 import { API_URLS } from "@/configs/api-urls";
-import authStore from "@/features/auth/store/auth";
+import authStore from "@/store/auth";
 import type {
   NotificationSnapshot,
   TaskDueNotification,
