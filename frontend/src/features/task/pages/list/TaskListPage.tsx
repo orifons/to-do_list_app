@@ -248,24 +248,26 @@ function TaskListPage() {
 
         <div className="mb-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <div className="flex gap-1 overflow-x-auto" aria-label="Filter tasks">
+            <div className="flex flex-wrap gap-1" aria-label="Filter tasks">
               {filters.map((item) => (
-                <button
+                <Button
                   key={item.id}
                   type="button"
+                  variant={filter === item.id ? "default" : "outline"}
+                  size="lg"
                   aria-pressed={filter === item.id}
                   onClick={() => setFilter(item.id)}
                   className={
                     filter === item.id
-                      ? "inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground"
-                      : "inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                      ? "rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground"
+                      : "rounded-xl px-3.5 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   }
                 >
                   {item.label}
                   <span className={filter === item.id ? "rounded-full bg-primary-foreground/15 px-1.5 py-0.5 text-[10px]" : "rounded-full bg-muted px-1.5 py-0.5 text-[10px]"}>
                     {item.count}
                   </span>
-                </button>
+                </Button>
               ))}
             </div>
           </div>
