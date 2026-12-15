@@ -39,14 +39,15 @@ function TaskCard({
 }) {
   return (
     <Card
+      size="sm"
       className={`group h-full rounded-2xl border-0 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
         selected
           ? "bg-primary/10 ring-2 ring-primary/80 shadow-md shadow-primary/15"
           : "ring-1 ring-border/80"
       }`}
     >
-      <CardContent className="flex h-full flex-col p-5">
-        <div className="mb-4 flex items-start justify-between gap-3">
+      <CardContent className="flex h-full flex-col px-5 py-0">
+        <div className="mb-3 flex items-center justify-between gap-3">
           <TaskSelectionControl
             task={task}
             selected={selected}
@@ -112,7 +113,7 @@ function TaskCard({
             {task.description || "No description"}
           </p>
         </div>
-        <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-border/70 pt-4">
+        <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-border/70 pt-3">
           <TaskMetadata task={task} />
         </div>
       </CardContent>
