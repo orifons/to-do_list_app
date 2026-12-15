@@ -6,3 +6,4 @@ export { default as TaskMetaData } from "./TaskMetaData";
 export { default as TaskFormDialog } from "./TaskFormDialog";
 export { default as TaskDetailDialog } from "./TaskDetailDialog";
 export { default as BulkDeleteTasksDialog } from "./BulkDeleteTasksDialog";
+export { default as DeleteTaskDialog } from "./DeleteTaskDialog";

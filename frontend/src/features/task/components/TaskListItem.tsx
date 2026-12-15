@@ -1,4 +1,12 @@
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Check, Circle, Ellipsis, Eye, Pencil, Trash2 } from "lucide-react";
 import { taskTypeLabels, type Task } from "@/features/task/types";
 import TaskSelectionControl from "@/features/task/components/TaskSelectionControl";
 import TaskMetadata from "./TaskMetaData";
@@ -8,6 +16,10 @@ function TaskListItem({
   task,
   now,
   onViewDetails,
+  onEditTask,
+  onToggleCompleted,
+  onDeleteTask,
+  isUpdating,
   selected,
   selectionMode,
   onToggleSelection,
@@ -15,6 +27,10 @@ function TaskListItem({
   task: Task;
   now: number;
   onViewDetails: (taskId: number) => void;
+  onEditTask: (task: Task) => void;
+  onToggleCompleted: (taskId: number, completed: boolean) => void;
+  onDeleteTask: (task: Task) => void;
+  isUpdating: boolean;
   selected: boolean;
   selectionMode: boolean;
   onToggleSelection: (taskId: number) => void;
@@ -51,16 +67,50 @@ function TaskListItem({
       </div>
       <div className="flex shrink-0 items-center gap-3 self-end sm:self-auto">
         <TaskStatus task={task} now={now} />
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          aria-label={`View details for ${task.title}`}
-          onClick={() => onViewDetails(task.id)}
-          className="rounded-xl"
-        >
-          Details
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                aria-label={`Actions for ${task.title}`}
+                title="Task actions"
+              />
+            }
+          >
+            <Ellipsis aria-hidden="true" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-44 min-w-0">
+            <DropdownMenuItem onClick={() => onViewDetails(task.id)}>
+              <Eye aria-hidden="true" />
+              View details
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onEditTask(task)}>
+              <Pencil aria-hidden="true" />
+              Edit task
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={isUpdating}
+              onClick={() => onToggleCompleted(task.id, !task.completed)}
+            >
+              {task.completed ? (
+                <Circle aria-hidden="true" />
+              ) : (
+                <Check aria-hidden="true" />
+              )}
+              {task.completed ? "Mark pending" : "Mark completed"}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => onDeleteTask(task)}
+            >
+              <Trash2 aria-hidden="true" />
+              Delete task
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </article>
   );

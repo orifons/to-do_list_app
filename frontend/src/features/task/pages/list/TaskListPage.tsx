@@ -20,6 +20,7 @@ import {
 
 import {
   BulkDeleteTasksDialog,
+  DeleteTaskDialog,
   TaskFormDialog,
   TaskDetailDialog,
   TaskCard,
@@ -50,6 +51,7 @@ function TaskListPage() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
   const [taskToEdit, setTaskToEdit] = useState<Task | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
   const [selectedTaskIds, setSelectedTaskIds] = useState<Set<number>>(
     () => new Set(),
   );
@@ -438,6 +440,15 @@ function TaskListPage() {
                 task={task}
                 now={now}
                 onViewDetails={setSelectedTaskId}
+                onEditTask={setTaskToEdit}
+                onToggleCompleted={(taskId, completed) =>
+                  updateSelectedTasksMutation.mutate({
+                    taskIds: [taskId],
+                    completed,
+                  })
+                }
+                onDeleteTask={setTaskToDelete}
+                isUpdating={updateSelectedTasksMutation.isPending}
                 selected={activeSelectedTaskIds.has(task.id)}
                 selectionMode={selectionMode}
                 onToggleSelection={(taskId) => {
@@ -459,6 +470,15 @@ function TaskListPage() {
                 task={task}
                 now={now}
                 onViewDetails={setSelectedTaskId}
+                onEditTask={setTaskToEdit}
+                onToggleCompleted={(taskId, completed) =>
+                  updateSelectedTasksMutation.mutate({
+                    taskIds: [taskId],
+                    completed,
+                  })
+                }
+                onDeleteTask={setTaskToDelete}
+                isUpdating={updateSelectedTasksMutation.isPending}
                 selected={activeSelectedTaskIds.has(task.id)}
                 selectionMode={selectionMode}
                 onToggleSelection={(taskId) => {
@@ -505,6 +525,16 @@ function TaskListPage() {
           });
         }}
       />
+      {taskToDelete && (
+        <DeleteTaskDialog
+          task={taskToDelete}
+          open
+          onOpenChange={(open) => {
+            if (!open) setTaskToDelete(null);
+          }}
+          onDeleted={() => setTaskToDelete(null)}
+        />
+      )}
       <TaskDetailDialog
         taskId={selectedTaskId}
         now={now}
