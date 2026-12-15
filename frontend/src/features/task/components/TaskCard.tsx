@@ -53,7 +53,53 @@ function TaskCard({
             selectionMode={selectionMode}
             onToggleSelection={onToggleSelection}
           />
-          <TaskStatus task={task} now={now} />
+          <div className="flex shrink-0 items-center gap-2">
+            <TaskStatus task={task} now={now} />
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    aria-label={`Actions for ${task.title}`}
+                    title="Task actions"
+                  />
+                }
+              >
+                <Ellipsis aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44 min-w-0">
+                <DropdownMenuItem onClick={() => onViewDetails(task.id)}>
+                  <Eye aria-hidden="true" />
+                  View details
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onEditTask(task)}>
+                  <Pencil aria-hidden="true" />
+                  Edit task
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={isUpdating}
+                  onClick={() => onToggleCompleted(task.id, !task.completed)}
+                >
+                  {task.completed ? (
+                    <Circle aria-hidden="true" />
+                  ) : (
+                    <Check aria-hidden="true" />
+                  )}
+                  {task.completed ? "Mark pending" : "Mark completed"}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => onDeleteTask(task)}
+                >
+                  <Trash2 aria-hidden="true" />
+                  Delete task
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
         <div className="mb-5">
           <span className="mb-2 inline-block text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
@@ -66,52 +112,8 @@ function TaskCard({
             {task.description || "No description"}
           </p>
         </div>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4">
+        <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-border/70 pt-4">
           <TaskMetadata task={task} />
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon-sm"
-                  aria-label={`Actions for ${task.title}`}
-                  title="Task actions"
-                />
-              }
-            >
-              <Ellipsis aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44 min-w-0">
-              <DropdownMenuItem onClick={() => onViewDetails(task.id)}>
-                <Eye aria-hidden="true" />
-                View details
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onEditTask(task)}>
-                <Pencil aria-hidden="true" />
-                Edit task
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={isUpdating}
-                onClick={() => onToggleCompleted(task.id, !task.completed)}
-              >
-                {task.completed ? (
-                  <Circle aria-hidden="true" />
-                ) : (
-                  <Check aria-hidden="true" />
-                )}
-                {task.completed ? "Mark pending" : "Mark completed"}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                onClick={() => onDeleteTask(task)}
-              >
-                <Trash2 aria-hidden="true" />
-                Delete task
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
         </div>
       </CardContent>
     </Card>
