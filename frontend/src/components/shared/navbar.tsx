@@ -1,15 +1,22 @@
 import authStore from '@/features/auth/store/auth'
-import { LogOut } from 'lucide-react'
+import { Check, LogOut, Settings, User } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import { useQueryClient } from '@tanstack/react-query'
 
 import { Link } from 'react-router'
-import { Check } from 'lucide-react'
 import { ModeToggle } from './mode-toggle'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import NotificationsMenu from '@/features/notifications/NotificationsMenu'
 import { authService } from '@/features/auth/services/auth'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu'
 
 function Navbar() {
   const user = authStore((state) => state.user)
@@ -64,23 +71,37 @@ function Navbar() {
             <span className="ml-1.5 font-semibold text-foreground">{user?.username}</span>
           </div>
 
-          <Avatar size="lg" className="size-9 ring-1 ring-border/70">
-            <AvatarImage src={user?.avatar?.image} alt={`@${user?.username}`} />
-            <AvatarFallback>
-              <span className="text-xs font-bold">{avatarFallBack}</span>
-            </AvatarFallback>
-          </Avatar>
-
-          <Button
-            className="size-10 rounded-full"
-            variant="ghost"
-            size="icon"
-            onClick={() => void handleSignOut()}
-            title="Sign out"
-          >
-            <LogOut className="size-4" />
-            <span className="sr-only">Sign out</span>
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button variant="ghost" size="icon-lg" className="rounded-full">
+                  <Avatar size="lg">
+                    <AvatarImage src={user?.avatar?.image} alt={`@${user?.username}`} />
+                    <AvatarFallback>{avatarFallBack}</AvatarFallback>
+                  </Avatar>
+                </Button>
+              }
+            />
+            <DropdownMenuContent className="w-12">
+              <DropdownMenuGroup>
+                <DropdownMenuItem>
+                  <User />
+                  Profile
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <Settings />
+                  Settings
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuItem variant="destructive" onClick={() => void handleSignOut()}>
+                  <LogOut />
+                  Log out
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </nav>
     </header>
